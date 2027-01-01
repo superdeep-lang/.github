@@ -1,0 +1,100 @@
+name: Create a private repository
+run-name: Private repository request
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Repository name in superdeep-lang (without the owner)
+        type: string
+        required: true
+      create:
+        description: Create the repository after verifying the bot and organization
+        type: boolean
+        default: false
+        required: true
+
+# No checkout, third-party actions or access through the workflow's default token.
+permissions: {}
+
+jobs:
+  provision:
+    if: >-
+      github.repository == 'superdeep-lang/.github' &&
+      github.repository_id == '1519973235' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor_id == '683799' &&
+      github.actor == 'Shashikant86' &&
+      github.triggering_actor == 'Shashikant86'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    # The final period is part of this environment's name.
+    environment: 'repo-creation.'
+    steps:
+      - name: Verify identity and handle the request
+        shell: python3 -I -B {0}
+        env:
+          CREATOR_TOKEN: ${{ secrets.SUPERDEEP_GITHUB_CREATOR_TOKEN }}
+        run: |
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          # Read user input as data. Keep the requested name out of public logs.
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+              inputs = json.load(event)["inputs"]
+          name = inputs["repository"]
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", name) or name.lower().endswith(".git"):
+              raise SystemExit("Expected a simple repository name without an owner or .git suffix.")
+          token = os.environ.pop("CREATOR_TOKEN", "")
+          if not token:
+              raise SystemExit("Missing SUPERDEEP_GITHUB_CREATOR_TOKEN in the deployment environment.")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          client = urllib.request.build_opener(NoRedirect)
+          def api(path, body=None):
+              req = urllib.request.Request(
+                  "https://api.github.com/" + path,
+                  data=None if body is None else json.dumps(body).encode(),
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                      "User-Agent": "Superdeep-Repository-Creator",
+                  },
+              )
+              try:
+                  with client.open(req, timeout=20) as response:
+                      if response.status != (200 if body is None else 201):
+                          raise SystemExit("Unexpected response. Check GitHub before retrying.")
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  # Do not print request headers or the response body.
+                  raise SystemExit(f"{req.get_method()} {path} returned HTTP {error.code}.") from None
+              except (OSError, ValueError):
+                  raise SystemExit("Response unconfirmed. Check GitHub before retrying.") from None
+
+          bot = api("user")
+          if bot.get("login") != "Superagentic-AI" or bot.get("id") != 190614718:
+              raise SystemExit("The token does not identify the approved bot.")
+          org = api("orgs/superdeep-lang")
+          if org.get("id") != 376118851 or org.get("login") != "superdeep-lang":
+              raise SystemExit("Unexpected organization identity.")
+          print("Verified Superagentic-AI and superdeep-lang.")
+
+          if inputs.get("create") != "true":
+              print("Identity check only. No repository requested.")
+          else:
+              repo = api("orgs/superdeep-lang/repos", {
+                  "name": name, "private": True, "auto_init": False,
+              })
+              if (repo.get("private") is not True
+                      or repo.get("visibility") != "private"
+                      or repo.get("full_name") != "superdeep-lang/" + name
+                      or repo.get("owner", {}).get("id") != org["id"]):
+                  raise SystemExit("Unexpected creation result. Inspect GitHub before continuing.")
+              print("Private repository created and verified.")
