@@ -11,25 +11,42 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/superdeep-lang/superdeep#quick-start"><strong>Get started</strong></a> &nbsp;·&nbsp;
+  <a href="https://superdeep-lang.org/"><strong>Website</strong></a> &nbsp;·&nbsp;
+  <a href="https://superdeep-lang.org/start/">Get started</a> &nbsp;·&nbsp;
+  <a href="https://github.com/superdeep-lang/superdeep">Compiler</a> &nbsp;·&nbsp;
   <a href="https://github.com/superdeep-lang/superdeep/blob/main/docs/README.md">Docs</a> &nbsp;·&nbsp;
-  <a href="https://github.com/superdeep-lang/superdeep/tree/main/examples">Examples</a>
+  <a href="https://superdeep-lang.org/benchmarks/">Benchmarks</a>
 </p>
 
 ### One function, three interfaces
 
-Write a typed function once. Superdeep turns it into a [CLI command, an MCP tool and an A2A operation](https://github.com/superdeep-lang/superdeep/blob/main/docs/agent-tools.md).
-Use `deep verify --json` to check its contract and give your coding agent a [JSON proof report](https://github.com/superdeep-lang/superdeep/blob/main/docs/cli-json.md).
+Write a typed function in Superdeep. Call it from a terminal, expose it as an MCP tool or send it an A2A request. [Try all three in your browser](https://superdeep-lang.org/tools/#quota).
 
-### Verification, testing and evals built in
+### Can your agent prove the fix?
 
-What if two buyers order the last item at once? In the [repair walkthrough](https://github.com/superdeep-lang/superdeep/blob/main/docs/repair.md),
-`deep qa` finds a way to sell it twice, reduces the failure to four steps and checks an agent’s fix against protected tests.
+A function that always returns zero passes a range check for 0 to 100. Would it pass a test that expects 30? [Compare three fixes](https://superdeep-lang.org/#repair-lab), then [replay a double sale](https://superdeep-lang.org/verification/) and see how Superdeep checks a repair.
+
+### Build with your agent
+
+[Choose one of seven projects](https://superdeep-lang.org/build/). Start with a coding agent harness, create an MCP server or remix a browser game. Native builds use Apple Silicon macOS. Linux validation is pending.
+
+### Compare the trade-offs
+
+On one Apple M4 Max, Superdeep led on 19 of 41 workloads. Blood 0.0.29 led on five, including inference and HTTPS with eight clients. Fifteen were inconclusive and two were noisy. [See the measurements](https://superdeep-lang.org/benchmarks/) or [replay the study](https://superdeep-lang.org/reproduce/).
+
+### Start building
+
+| Project | Explore |
+| --- | --- |
+| [superdeep](https://github.com/superdeep-lang/superdeep) | Compiler, standard library, [examples](https://github.com/superdeep-lang/superdeep/tree/main/examples) and [agent guide](https://github.com/superdeep-lang/superdeep/blob/main/skills/superdeep/SKILL.md) |
+| [superdeep-website](https://github.com/superdeep-lang/superdeep-website) | Site generator written in Superdeep, interactive WebAssembly demos and [benchmark replay](https://superdeep-lang.org/reproduce/) |
+
+> **Experimental alpha.** Do not use in production or with sensitive data. Treat Superdeep’s TLS integration and cryptographic code as unaudited.
 
 ---
 
 <p align="center">
-  <a href="https://github.com/superdeep-lang/superdeep">Compiler</a> &nbsp;·&nbsp;
+  <a href="https://github.com/superdeep-lang/superdeep/blob/main/SECURITY.md">Security</a> &nbsp;·&nbsp;
   <a href="https://github.com/superdeep-lang/superdeep/blob/main/CONTRIBUTING.md">Contribute</a><br>
   Created by <a href="https://super-agentic.ai/"><strong>Superagentic AI</strong></a>
 </p>
