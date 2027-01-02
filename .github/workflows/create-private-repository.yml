@@ -55,6 +55,7 @@ jobs:
           # Bind each request to its reviewed plan without publishing project details.
           approved = {
               # Registered plan commitments
+              "7fca77fab620d113516f6065a12ed96e318bd0e4bd0e2e1b0a6cd067d257f9cf",
               "891e05ae6089a5dd1f3f7aeb8ca8dfac4a315a4e4f8d60c0ccae1086f9911eb7",
           }
           if inputs.get("create") == "true":
